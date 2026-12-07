@@ -1,0 +1,52 @@
+# Render Blueprint: one web service (API + admin site + SMS worker) and one PostgreSQL database.
+databases:
+  - name: iqub-db
+    databaseName: iqub
+    user: iqub
+    plan: free            # free databases expire after a while; use a paid plan for real data
+
+services:
+  - type: web
+    name: smart-ticket-iqub
+    runtime: docker
+    plan: free            # free services sleep when idle (SMS waits until it wakes); use "starter" for real use
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Smart Ticket Iqub
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false        # paste the output of: php artisan key:generate --show
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: iqub-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: array
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: APP_TIMEZONE
+        value: UTC
+      - key: ADMIN_USERNAME
+        value: superadmin
+      - key: ADMIN_PASSWORD
+        sync: false        # temporary super admin password (you must change it at first login)
+      - key: SMS_DRIVER
+        value: log         # change to afromessage when your SMS account is ready
+      - key: SMS_TOKEN
+        sync: false
+      - key: SMS_IDENTIFIER
+        sync: false
+      - key: SMS_SENDER
+        sync: false

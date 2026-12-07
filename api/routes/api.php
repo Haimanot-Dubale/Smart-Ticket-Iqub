@@ -1,0 +1,47 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LotteryController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+Route::get('public/results/{code}', [ReportController::class, 'publicResults'])->middleware('throttle:30,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [AuthController::class, 'me']);
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::post('password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1');
+
+    Route::middleware('account')->group(function () {
+        Route::get('dashboard', [ReportController::class, 'dashboard']);
+        Route::get('sms', [ReportController::class, 'sms']);
+        Route::post('sms/{id}/retry', [ReportController::class, 'retrySms'])->whereNumber('id');
+
+        Route::get('lotteries/next-round', [LotteryController::class, 'nextRound']);
+        Route::apiResource('lotteries', LotteryController::class)->parameters(['lotteries' => 'id'])->whereNumber('id');
+
+        Route::prefix('lotteries/{id}')->whereNumber(['id', 'number'])->group(function () {
+            Route::get('export', [ReportController::class, 'export']);
+            Route::get('tickets/{number}/history', [TicketController::class, 'history']);
+
+            Route::middleware('account:agent')->group(function () {
+                Route::put('tickets/{number}', [TicketController::class, 'save']);
+                Route::post('tickets/{number}/release', [TicketController::class, 'release']);
+                Route::post('tickets/{number}/remind', [TicketController::class, 'remind']);
+                Route::get('buyer', [TicketController::class, 'buyer']);
+                Route::post('draw/preview', [TicketController::class, 'preview']);
+                Route::post('draw/complete', [TicketController::class, 'complete']);
+            });
+        });
+
+        Route::middleware('account:admin,super_admin')->group(function () {
+            Route::get('users', [UserController::class, 'index']);
+            Route::post('users', [UserController::class, 'store']);
+            Route::patch('users/{user}/active', [UserController::class, 'setActive']);
+            Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword']);
+        });
+    });
+});
