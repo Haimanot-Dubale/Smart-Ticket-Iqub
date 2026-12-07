@@ -19,6 +19,12 @@ export const completeDraw = (id, data) => request.post(`/lotteries/${id}/draw/co
 
 export const smsLog = params => request.get('/sms', { params })
 export const retrySms = id => request.post(`/sms/${id}/retry`)
+export const smsSettings = () => request.get('/sms-settings')
+export const addSmsProvider = label => request.post('/sms-settings/providers', { label })
+export const saveSmsProvider = (id, data) => request.put(`/sms-settings/providers/${id}`, data)
+export const deleteSmsProvider = id => request.delete(`/sms-settings/providers/${id}`)
+export const testSmsProvider = (id, phone) => request.post(`/sms-settings/providers/${id}/test`, { phone })
+export const saveSmsTemplate = (key, data) => request.put(`/sms-settings/templates/${key}`, data)
 export const publicResults = code => request.get(`/public/results/${code}`)
 
 export const users = () => request.get('/users')

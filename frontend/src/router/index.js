@@ -60,6 +60,16 @@ export const asyncRoutes = [
       meta: { title: 'Accounts', icon: 'peoples', noCache: true, roles: ['admin', 'super_admin'] }
     }]
   },
+  {
+    path: '/sms-settings',
+    component: Layout,
+    children: [{
+      path: '',
+      name: 'SmsSettings',
+      component: () => import('@/views/iqub/smsSettings'),
+      meta: { title: 'SMS settings', icon: 'component', noCache: true, roles: ['super_admin'] }
+    }]
+  },
   { path: '*', redirect: '/404', hidden: true }
 ]
 

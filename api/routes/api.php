@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LotteryController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SmsSettingsController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,15 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::post('draw/preview', [TicketController::class, 'preview']);
                 Route::post('draw/complete', [TicketController::class, 'complete']);
             });
+        });
+
+        Route::middleware('account:super_admin')->prefix('sms-settings')->group(function () {
+            Route::get('/', [SmsSettingsController::class, 'show']);
+            Route::post('providers', [SmsSettingsController::class, 'store']);
+            Route::put('providers/{id}', [SmsSettingsController::class, 'update'])->whereNumber('id');
+            Route::delete('providers/{id}', [SmsSettingsController::class, 'destroy'])->whereNumber('id');
+            Route::post('providers/{id}/test', [SmsSettingsController::class, 'test'])->whereNumber('id')->middleware('throttle:10,1');
+            Route::put('templates/{key}', [SmsSettingsController::class, 'updateTemplate'])->where('key', '[a-z]+');
         });
 
         Route::middleware('account:admin,super_admin')->group(function () {

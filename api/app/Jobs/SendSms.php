@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\SmsMessage;
-use App\Services\Sms\SmsGateway;
+use App\Services\Sms\SmsSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -17,7 +17,7 @@ class SendSms implements ShouldQueue
 
     public function __construct(public int $smsId) {}
 
-    public function handle(SmsGateway $gateway): void
+    public function handle(SmsSender $sender): void
     {
         $sms = SmsMessage::find($this->smsId);
         if (! $sms || $sms->status !== 'queued') {
@@ -26,10 +26,16 @@ class SendSms implements ShouldQueue
         $sms->increment('attempts');
 
         try {
-            $gateway->send($sms->phone, $sms->body);
-            $sms->update(['status' => 'sent', 'sent_at' => now(), 'error' => null]);
+            $result = $sender->send($sms->phone, $sms->body);
         } catch (Throwable $e) {
-            $sms->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 500)]);
+            $result = ['ok' => false, 'provider' => null, 'error' => mb_substr($e->getMessage(), 0, 400)];
         }
+
+        $sms->update([
+            'status' => $result['ok'] ? 'sent' : 'failed',
+            'provider' => $result['provider'],
+            'sent_at' => $result['ok'] ? now() : null,
+            'error' => $result['ok'] ? null : mb_substr((string) $result['error'], 0, 900),
+        ]);
     }
 }

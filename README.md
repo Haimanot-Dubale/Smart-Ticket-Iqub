@@ -28,7 +28,6 @@ The `.gitignore` keeps `.env`, `vendor` and `node_modules` out. Do not upload yo
 2. Render reads `render.yaml` and asks for three values:
    - `APP_KEY`: the `base64:...` line from step 1
    - `ADMIN_PASSWORD`: a temporary password for the super admin (you change it at first login)
-   - `SMS_TOKEN`, `SMS_IDENTIFIER`, `SMS_SENDER`: leave empty for now
 3. Click **Apply**. The first build takes about 10 to 15 minutes.
 
 ## 3. First login
@@ -37,12 +36,26 @@ Open the address Render gives you (`https://smart-ticket-iqub.onrender.com` or s
 Log in as `superadmin` with your `ADMIN_PASSWORD`, set a new password, then create agent accounts
 under **Accounts** and give each agent their username and temporary password.
 
-## 4. Real SMS
+## 4. SMS: set up from the admin panel
 
-SMS only goes to the log (`SMS_DRIVER=log`) until you change it. In Render, **Environment**, set
-`SMS_DRIVER=afromessage` and fill `SMS_TOKEN`, `SMS_IDENTIFIER` and `SMS_SENDER`, then save.
-Check the request fields in `api/app/Services/Sms/AfroMessageGateway.php` against your SMS
-provider's documentation and send one test message first.
+No SMS settings are kept in Render any more. Log in as `superadmin`, open **SMS settings**:
+
+1. **Providers**: press **Configure** on your provider (AfroMessage, GeezSMS, SMS Ethiopia, Negarit,
+   Hahu Cloud, Ethio telecom, or **Add other provider**). Enter the API key (or username and password),
+   sender name, identifier and the API address and field names from that provider's documentation,
+   switch **Enabled** on and **Save**.
+2. Enter your own phone under **Send test** and press it. The reply from the provider is shown on the
+   screen, so you can see exactly what is wrong. Only AfroMessage is pre-filled with an address that
+   matches its public documentation; the GeezSMS preset is unverified, and the others are blank.
+3. **Message templates**: edit the text of each SMS (sold, booked, reminder, cancelled, winner),
+   insert placeholders such as `{buyer_name}` and `{ticket_number}`, and switch a message off if you
+   do not want it sent.
+
+If several providers are enabled, the one with the lowest priority number is tried first and the next
+one is used only when the first one rejects the message. API keys are stored encrypted with your
+`APP_KEY`, so **never change `APP_KEY`** after saving keys (you would have to enter them again).
+A message is marked **sent** only when the provider confirms it. With no provider enabled, messages
+are marked **failed** and the dashboard shows a red warning.
 
 ## Plans: what to know before real money
 

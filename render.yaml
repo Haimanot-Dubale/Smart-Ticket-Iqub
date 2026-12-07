@@ -42,11 +42,3 @@ services:
         value: superadmin
       - key: ADMIN_PASSWORD
         sync: false        # temporary super admin password (you must change it at first login)
-      - key: SMS_DRIVER
-        value: log         # change to afromessage when your SMS account is ready
-      - key: SMS_TOKEN
-        sync: false
-      - key: SMS_IDENTIFIER
-        sync: false
-      - key: SMS_SENDER
-        sync: false

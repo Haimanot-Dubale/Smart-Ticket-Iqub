@@ -49,7 +49,10 @@ class TicketController extends Controller
             ->where('phone', $ticket->buyer_phone)->where('created_at', '>', now()->subHours(6))->exists();
         abort_if($recent, 429, 'A reminder was already sent in the last 6 hours.');
 
-        return $sms->ticket($lottery, $ticket, 'reminder');
+        $message = $sms->ticket($lottery, $ticket, 'reminder');
+        abort_unless($message, 422, 'Payment reminders are switched off in SMS settings.');
+
+        return $message;
     }
 
     /** Autofill and mistake warnings, limited to the signed-in agent's own buyers. */

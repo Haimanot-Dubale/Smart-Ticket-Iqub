@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\SendSms;
 use App\Models\Lottery;
 use App\Models\SmsMessage;
+use App\Models\SmsProvider;
 use App\Support\Phone;
 use Illuminate\Http\Request;
 
@@ -27,6 +28,10 @@ class ReportController extends Controller
             if ($l->draw_date && $l->draw_date->lt(today('Africa/Addis_Ababa')->toDateString())) {
                 $alerts[] = ['type' => 'error', 'lottery_id' => $l->id, 'text' => "{$label}: the draw date has passed but the draw is not completed."];
             }
+        }
+
+        if (! SmsProvider::where('enabled', true)->exists()) {
+            $alerts[] = ['type' => 'error', 'lottery_id' => null, 'text' => 'SMS is not set up: customers are NOT receiving messages. '.($user->role === 'super_admin' ? 'Open SMS settings and enable a provider.' : 'Ask the super admin to enable an SMS provider.')];
         }
 
         $failed = $this->smsQuery($request)->where('status', 'failed')->count();

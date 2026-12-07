@@ -70,4 +70,14 @@ class IqubTest extends TestCase
         $this->putJson("/api/lotteries/{$id}/tickets/5", $this->sale())->assertStatus(423);
         $this->getJson('/api/lotteries?status=drawn')->assertJsonPath('0.winners.0.ticket.number', 3);
     }
+
+    public function test_sms_is_failed_not_sent_when_no_provider_is_enabled(): void
+    {
+        Sanctum::actingAs($this->agent('first'));
+        $id = $this->lottery();
+        $this->putJson("/api/lotteries/{$id}/tickets/1", $this->sale())->assertOk();
+
+        $this->assertDatabaseHas('sms_messages', ['status' => 'failed']);
+        $this->assertDatabaseMissing('sms_messages', ['status' => 'sent']);
+    }
 }

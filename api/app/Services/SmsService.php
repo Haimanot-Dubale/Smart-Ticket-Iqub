@@ -5,35 +5,34 @@ namespace App\Services;
 use App\Jobs\SendSms;
 use App\Models\Lottery;
 use App\Models\SmsMessage;
+use App\Models\SmsTemplate;
 use App\Models\Ticket;
 
 class SmsService
 {
-    public function ticket(Lottery $lottery, Ticket $ticket, string $type): SmsMessage
+    /** Queue a message for a ticket. Returns null when the super admin switched this template off. */
+    public function ticket(Lottery $lottery, Ticket $ticket, string $type, array $extra = []): ?SmsMessage
     {
-        $head = "Smart Ticket Iqub: {$ticket->buyer_name}, ";
-        $what = "ticket #{$ticket->number} of {$lottery->name} Round {$lottery->round_no}";
-        $price = number_format((float) $lottery->ticket_price, 2).' ETB';
+        $template = SmsTemplate::where('key', $type)->first();
+        if (! $template || ! $template->enabled) {
+            return null;
+        }
 
-        $text = match ($type) {
-            'paid' => "{$what} is sold to you and PAID ({$price}).",
-            'reserved' => "{$what} is booked for you, NOT PAID. Please pay {$price}.",
-            'reminder' => "reminder: please pay {$price} for {$what}.",
-            'released' => "your booking of {$what} has been cancelled.",
-        };
+        $lottery->loadMissing('agent:id,name');
+        $values = [
+            'buyer_name' => $ticket->buyer_name,
+            'ticket_number' => $ticket->number,
+            'lottery_name' => $lottery->name,
+            'round_no' => $lottery->round_no,
+            'price' => number_format((float) $lottery->ticket_price, 2).' ETB',
+            'reference' => "{$lottery->public_code}-{$ticket->number}",
+            'agent_name' => $lottery->agent->name ?? '',
+            'prize' => '', 'rank' => '',
+        ];
+        $values = array_merge($values, $extra);
 
-        return $this->queue($lottery, $ticket, $type, "{$head}{$text} Ref {$lottery->public_code}-{$ticket->number}");
-    }
+        $body = preg_replace_callback('/\{(\w+)\}/', fn ($m) => (string) ($values[$m[1]] ?? $m[0]), $template->body);
 
-    public function winner(Lottery $lottery, Ticket $ticket, int $rank, string $prize): SmsMessage
-    {
-        return $this->queue($lottery, $ticket, 'winner',
-            "Smart Ticket Iqub: Congratulations {$ticket->buyer_name}! Ticket #{$ticket->number} of {$lottery->name} "
-            ."Round {$lottery->round_no} won prize rank {$rank}: {$prize}.");
-    }
-
-    private function queue(Lottery $lottery, Ticket $ticket, string $type, string $body): SmsMessage
-    {
         $sms = SmsMessage::create([
             'agent_id' => $lottery->agent_id,
             'lottery_id' => $lottery->id,
@@ -45,5 +44,10 @@ class SmsService
         SendSms::dispatch($sms->id)->afterCommit();
 
         return $sms;
+    }
+
+    public function winner(Lottery $lottery, Ticket $ticket, int $rank, string $prize): ?SmsMessage
+    {
+        return $this->ticket($lottery, $ticket, 'winner', ['rank' => $rank, 'prize' => $prize]);
     }
 }
