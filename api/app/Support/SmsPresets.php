@@ -36,11 +36,12 @@ class SmsPresets
             ], $note('Token = your API key. Identifier = your Identifier ID. Sender = your approved sender name (leave empty if you have none). Send a test message and read the reply.'))],
             'geezsms' => ['label' => 'GeezSMS', 'config' => array_merge(self::blank(), [
                 'url' => 'https://api.geezsms.com/api/v1/sms/send', 'phone_format' => 'e164',
+                'auth' => 'header', 'auth_header' => 'X-GeezSMS-Key',
                 'params' => [
                     ['name' => 'token', 'value' => '{token}'], ['name' => 'phone', 'value' => '{phone}'],
                     ['name' => 'msg', 'value' => '{message}'], ['name' => 'shortcode_id', 'value' => '{identifier}'],
                 ],
-            ], $note('UNVERIFIED preset: copy the endpoint and field names from your GeezSMS dashboard API page and correct them here. Token = API key. Identifier = shortcode/sender ID if they gave you one.'))],
+            ], $note('Preset based on the GeezSMS error message (key in the X-GeezSMS-Key header or a token field). Check the endpoint and field names against your GeezSMS dashboard API page. Paste your API key into API key / token, Save, then Send test. Identifier = shortcode/sender ID if they gave you one.'))],
             'smsethiopia' => ['label' => 'SMS Ethiopia', 'config' => array_merge(self::blank(), [
                 'auth' => 'basic',
             ], $note('Enter the endpoint and field names from the SMS Ethiopia developer documentation. They give you a username and password.'))],
