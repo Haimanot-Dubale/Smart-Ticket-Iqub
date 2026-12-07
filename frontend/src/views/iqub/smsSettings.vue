@@ -44,7 +44,7 @@
             <el-input v-model="t.body" type="textarea" :rows="3" maxlength="480" show-word-limit />
             <div style="margin:8px 0">
               Insert:
-              <el-button v-for="p in data.template_placeholders" :key="p" size="mini" @click="t.body += `{${p}}`">{{ `{${p}}` }}</el-button>
+              <el-button v-for="p in data.template_placeholders" :key="p" size="mini" @click="insert(t, p)">{{ ph(p) }}</el-button>
             </div>
             <p style="color:#606266">Preview: {{ preview(t.body) }}</p>
             <p style="color:#909399;font-size:12px">{{ smsInfo(preview(t.body)) }}</p>
@@ -57,7 +57,7 @@
         </el-tab-pane>
       </el-tabs>
 
-      <el-dialog :title="`Configure ${form.label}`" :visible.sync="dialog" width="680px" top="4vh">
+      <el-dialog :title="'Configure ' + form.label" :visible.sync="dialog" width="680px" top="4vh">
         <el-alert v-if="form.config.note" :title="form.config.note" type="info" :closable="false" style="margin-bottom:12px" />
         <el-form label-width="150px" size="small">
           <el-form-item label="Name"><el-input v-model="form.label" /></el-form-item>
@@ -111,7 +111,7 @@
             </div>
             <el-button type="text" @click="form.config.params.push({ name: '', value: '' })">+ Add field</el-button>
             <div style="color:#909399;font-size:12px">
-              Values can use: <code v-for="p in data.provider_placeholders" :key="p">{{ `{${p}}` }} </code>.
+              Values can use: <code v-for="p in data.provider_placeholders" :key="p">{{ ph(p) }} </code>.
               A field whose value is empty is left out.
             </div>
           </el-form-item>
@@ -209,6 +209,12 @@ export default {
     async saveTemplate(t) {
       await saveSmsTemplate(t.key, { body: t.body, enabled: t.enabled })
       this.$message.success('Template saved')
+    },
+    ph(name) {
+      return '{' + name + '}'
+    },
+    insert(template, name) {
+      template.body += '{' + name + '}'
     },
     preview(body) {
       return body.replace(/\{(\w+)\}/g, (m, k) => (k in sample ? sample[k] : m))
