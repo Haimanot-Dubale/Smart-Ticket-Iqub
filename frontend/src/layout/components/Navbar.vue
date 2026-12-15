@@ -5,6 +5,7 @@
     <breadcrumb id="breadcrumb-container" class="breadcrumb-container" />
 
     <div class="right-menu">
+      <booking-bell v-if="roles.indexOf('agent') >= 0" />
       <screenfull v-if="device!=='mobile'" class="right-menu-item hover-effect" />
       <el-dropdown class="right-menu-item hover-effect" trigger="click">
         <span><i class="el-icon-user-solid" /> {{ name }} <i class="el-icon-caret-bottom" /></span>
@@ -24,17 +25,20 @@ import { mapGetters } from 'vuex'
 import Breadcrumb from '@/components/Breadcrumb'
 import Hamburger from '@/components/Hamburger'
 import Screenfull from '@/components/Screenfull'
+import BookingBell from '@/views/iqub/components/BookingBell'
 
 export default {
   components: {
     Breadcrumb,
     Hamburger,
-    Screenfull
+    Screenfull,
+    BookingBell
   },
   computed: {
     ...mapGetters([
       'sidebar',
       'device',
+      'roles',
       'name'
     ])
   },

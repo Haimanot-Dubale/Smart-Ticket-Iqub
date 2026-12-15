@@ -19,7 +19,9 @@ service.interceptors.response.use(
   error => {
     const status = error.response && error.response.status
     const message = (error.response && error.response.data && error.response.data.message) || error.message
-    if (status === 401 && getToken()) {
+    if (error.config && (error.config.silent || /\/public\//.test(error.config.url || ''))) {
+      // the screen shows its own message
+    } else if (status === 401 && getToken()) {
       removeToken()
       location.reload()
     } else {

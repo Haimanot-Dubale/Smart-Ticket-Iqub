@@ -57,6 +57,30 @@ one is used only when the first one rejects the message. API keys are stored enc
 A message is marked **sent** only when the provider confirms it. With no provider enabled, messages
 are marked **failed** and the dashboard shows a red warning.
 
+## 5. Announce winners publicly
+
+After a draw is completed, open **Draw history** (or the lottery's ticket page) and press **Announce**:
+
+- **Public results page**: a link anyone can open without logging in. Names and phones are partly hidden.
+- **Copy message** and **Share on Telegram / Facebook / WhatsApp** buttons.
+- **Download result picture** (1080x1350): post it on TikTok, Facebook, Instagram or as a Telegram story.
+- **Post to the Telegram channel**: automatic when a draw completes, once the super admin sets it up under
+  **SMS settings, Public announcement** (create a bot with @BotFather, add it as an admin of your channel,
+  enter the token and the channel, press **Send test post**).
+
+Facebook and TikTok cannot be posted to automatically without a verified business app, so those two are
+manual: use the picture and the copied message. Set `APP_URL` in Render to your site address.
+
+## 6. Customers check their own ticket
+
+Public page (no login): `https://YOUR-SITE/#/check`. The customer enters the reference from the SMS
+(for example `K7QX2MAB-25`) and sees the lottery name, the organiser (agent) and round, their ticket and
+whether it is paid. If the draw is completed it shows the winners and whether their ticket won; if not, it shows
+the sales progress. The login page also has a **Check my ticket** link. The page is rate limited.
+
+New installs put `Check: {check_link}` in the paid and booked SMS. If your SMS templates were saved earlier,
+open **SMS settings, Message templates**, insert `{check_link}` where you want it, and save.
+
 ## Plans: what to know before real money
 
 - **Free web service** sleeps when idle: the first visit is slow and queued SMS wait until it wakes.
@@ -78,3 +102,19 @@ Push to GitHub and Render redeploys. Database changes run automatically at start
 ## Licence
 
 Confirm you hold the lottery permit your authority requires before selling real tickets.
+
+## Customer booking page (per agent)
+
+Every agent has a **shop code** (for example `AG4821`, set when the account is created or changed in *My customer page*).
+The public link is `https://YOUR-APP.onrender.com/#/a/AG4821`. It shows only that agent's active lotteries, ticket grid, results and winners.
+
+1. Agent: open **My customer page**, add the Telebirr number and/or CBE account, then share the link (Telegram, WhatsApp, Facebook, TikTok, print).
+2. Customer: opens the link, presses **ቲኬት ቁረጥ**, picks green tickets (up to 10), enters name and phone (+251 added automatically, 9 or 7 only).
+3. The tickets turn yellow for everyone. The customer sees the Telebirr number and CBE account of the agent, the amount and a countdown.
+4. Customer presses **I have paid** (optionally with the transaction number). The agent's bell rings and **Customer bookings** shows it.
+5. Agent checks the money and presses **Accept**: tickets turn red and the customer gets the "paid" SMS. **Reject** frees the tickets.
+6. Not paid in time: tickets are released automatically (a timer runs once a minute). After "I have paid" the agent gets 6 more hours.
+
+Safety rules built in: a draw cannot be completed while customer bookings wait for a decision; one phone can hold at most 3 unpaid bookings;
+payment details appear only after a booking is made; names and phones are masked on public pages; every public call is rate limited.
+SMS templates **booked** (to customer) and **agentnew** (to agent) are OFF by default so nobody can make the system text strangers; switch them on in SMS settings.

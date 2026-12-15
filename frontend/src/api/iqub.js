@@ -25,7 +25,27 @@ export const saveSmsProvider = (id, data) => request.put(`/sms-settings/provider
 export const deleteSmsProvider = id => request.delete(`/sms-settings/providers/${id}`)
 export const testSmsProvider = (id, phone) => request.post(`/sms-settings/providers/${id}/test`, { phone })
 export const saveSmsTemplate = (key, data) => request.put(`/sms-settings/templates/${key}`, data)
+export const announceSettings = () => request.get('/announce-settings')
+export const saveAnnounceSettings = data => request.put('/announce-settings', data)
+export const testAnnounce = () => request.post('/announce-settings/test')
+export const postAnnouncement = id => request.post(`/lotteries/${id}/announce`)
+export const checkTicket = ref => request.get('/public/check/' + encodeURIComponent(ref))
 export const publicResults = code => request.get(`/public/results/${code}`)
+
+export const bookings = params => request.get('/bookings', { params })
+export const bookingSummary = () => request.get('/bookings/summary', { silent: true })
+export const acceptBooking = id => request.post(`/bookings/${id}/accept`)
+export const rejectBooking = (id, note) => request.post(`/bookings/${id}/reject`, { note })
+export const shopSettings = () => request.get('/shop-settings')
+export const saveShopSettings = data => request.put('/shop-settings', data)
+
+const shop = code => `/public/shop/${encodeURIComponent(code)}`
+export const shopHome = code => request.get(shop(code))
+export const shopLottery = (code, lcode) => request.get(`${shop(code)}/lotteries/${lcode}`)
+export const shopBook = (code, lcode, data) => request.post(`${shop(code)}/lotteries/${lcode}/book`, data)
+export const shopBooking = (code, ref) => request.get(`${shop(code)}/bookings/${encodeURIComponent(ref)}`)
+export const shopPaid = (code, ref, data) => request.post(`${shop(code)}/bookings/${encodeURIComponent(ref)}/paid`, data)
+export const shopCancel = (code, ref) => request.post(`${shop(code)}/bookings/${encodeURIComponent(ref)}/cancel`)
 
 export const users = () => request.get('/users')
 export const createUser = data => request.post('/users', data)

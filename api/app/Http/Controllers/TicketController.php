@@ -91,7 +91,7 @@ class TicketController extends Controller
         $request->validate(['confirm_round' => 'required|integer']);
         abort_if((int) $request->input('confirm_round') !== (int) $lottery->round_no,
             422, 'The round number you typed does not match.');
-        $draw->complete($lottery, $numbers);
+        $draw->complete($lottery, $numbers, url('/#/results/'.$lottery->public_code));
 
         return ['completed' => true];
     }

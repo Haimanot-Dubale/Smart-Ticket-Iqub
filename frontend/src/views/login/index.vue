@@ -7,6 +7,7 @@
         <el-form-item><el-input v-model="password" placeholder="Password" prefix-icon="el-icon-lock" show-password autocomplete="current-password" /></el-form-item>
         <el-button type="primary" native-type="submit" :loading="loading" :disabled="!username || !password" style="width:100%">Log in</el-button>
       </el-form>
+      <p style="margin-top:16px"><router-link to="/check">Check my ticket</router-link></p>
     </el-card>
   </div>
 </template>

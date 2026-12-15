@@ -43,7 +43,7 @@ return new class extends Migration
             ]);
         }
         foreach (SmsPresets::templates() as $key => $t) {
-            SmsTemplate::create(['key' => $key, 'label' => $t['label'], 'body' => $t['body']]);
+            SmsTemplate::create(['key' => $key, 'label' => $t['label'], 'body' => $t['body'], 'enabled' => $t['enabled'] ?? true]);
         }
     }
 

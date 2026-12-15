@@ -8,7 +8,7 @@ class SmsPresets
     public const PROVIDER_PLACEHOLDERS = ['phone', 'message', 'sender', 'identifier', 'token', 'username', 'password'];
 
     public const TEMPLATE_PLACEHOLDERS = [
-        'buyer_name', 'ticket_number', 'lottery_name', 'round_no', 'price', 'reference', 'agent_name', 'prize', 'rank',
+        'buyer_name', 'ticket_number', 'lottery_name', 'round_no', 'price', 'reference', 'agent_name', 'prize', 'rank', 'check_link',
     ];
 
     public static function blank(): array
@@ -60,10 +60,12 @@ class SmsPresets
     public static function templates(): array
     {
         return [
-            'paid' => ['label' => 'Ticket sold and paid', 'body' => 'Smart Ticket Iqub: {buyer_name}, ticket #{ticket_number} of {lottery_name} Round {round_no} is sold to you and PAID ({price}). Ref {reference}'],
-            'reserved' => ['label' => 'Ticket booked, not paid', 'body' => 'Smart Ticket Iqub: {buyer_name}, ticket #{ticket_number} of {lottery_name} Round {round_no} is booked for you, NOT PAID. Please pay {price}. Ref {reference}'],
+            'paid' => ['label' => 'Ticket sold and paid', 'body' => 'Smart Ticket Iqub: {buyer_name}, ticket #{ticket_number} of {lottery_name} Round {round_no} is sold to you and PAID ({price}). Ref {reference}. Check: {check_link}'],
+            'reserved' => ['label' => 'Ticket booked, not paid', 'body' => 'Smart Ticket Iqub: {buyer_name}, ticket #{ticket_number} of {lottery_name} Round {round_no} is booked for you, NOT PAID. Please pay {price}. Ref {reference}. Check: {check_link}'],
             'reminder' => ['label' => 'Payment reminder', 'body' => 'Smart Ticket Iqub: {buyer_name}, reminder: please pay {price} for ticket #{ticket_number} of {lottery_name} Round {round_no}. Ref {reference}'],
             'released' => ['label' => 'Booking cancelled', 'body' => 'Smart Ticket Iqub: {buyer_name}, your booking of ticket #{ticket_number} of {lottery_name} Round {round_no} has been cancelled.'],
+            'booked' => ['label' => 'Online booking received (to customer)', 'enabled' => false, 'body' => 'Smart Ticket Iqub: {buyer_name}, you booked ticket(s) #{ticket_number} of {lottery_name} Round {round_no}. Pay {price} within {hold_minutes} minutes: Telebirr {telebirr}, CBE {cbe}. Ref {reference}. Status: {check_link}'],
+            'agentnew' => ['label' => 'New online booking (to agent)', 'enabled' => false, 'body' => 'Smart Ticket Iqub: new booking {reference} from {buyer_name}: ticket(s) #{ticket_number}, {price}. Open the app to accept or reject.'],
             'winner' => ['label' => 'Winner', 'body' => 'Smart Ticket Iqub: Congratulations {buyer_name}! Ticket #{ticket_number} of {lottery_name} Round {round_no} won prize rank {rank}: {prize}.'],
         ];
     }

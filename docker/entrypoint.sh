@@ -24,4 +24,10 @@ chown -R www-data:www-data storage bootstrap/cache
     sleep 2
   done ) &
 
+# Releases tickets of online bookings that were not paid in time (once a minute).
+( while true; do
+    su -s /bin/sh www-data -c "php artisan bookings:expire" || true
+    sleep 60
+  done ) &
+
 exec apache2-foreground

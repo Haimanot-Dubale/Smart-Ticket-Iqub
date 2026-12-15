@@ -5,6 +5,7 @@
       <el-table-column prop="name" label="Name" />
       <el-table-column prop="username" label="Username" />
       <el-table-column prop="phone" label="Phone" />
+      <el-table-column prop="agent_code" label="Shop code" width="110" />
       <el-table-column prop="role" label="Role" width="110" />
       <el-table-column label="Active" width="90">
         <template slot-scope="{ row }"><el-switch :value="row.is_active" @change="toggle(row, $event)" /></template>
@@ -19,6 +20,7 @@
         <el-form-item label="Full name"><el-input v-model="form.name" /></el-form-item>
         <el-form-item label="Username"><el-input v-model="form.username" /></el-form-item>
         <el-form-item label="Phone"><el-input v-model="form.phone"><template slot="prepend">+251</template></el-input></el-form-item>
+        <el-form-item v-if="form.role === 'agent'" label="Shop code (optional, leave empty to generate)"><el-input v-model="form.agent_code" maxlength="10" /></el-form-item>
         <el-form-item label="Role">
           <el-radio-group v-model="form.role">
             <el-radio label="agent">Agent</el-radio>
@@ -46,7 +48,7 @@ export default {
   methods: {
     async load() { this.items = await users() },
     openForm() {
-      this.form = { name: '', username: '', phone: '', role: 'agent' }
+      this.form = { name: '', username: '', phone: '', agent_code: '', role: 'agent' }
       this.dialog = true
     },
     async create() {

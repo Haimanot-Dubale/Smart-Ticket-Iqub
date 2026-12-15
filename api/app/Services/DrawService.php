@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Booking;
 use App\Models\Lottery;
 use App\Models\Winner;
 use Illuminate\Support\Facades\DB;
@@ -48,12 +49,17 @@ class DrawService
             ];
         }
 
+        $waiting = Booking::where('lottery_id', $lottery->id)->where('status', 'pending')->count();
+        if ($waiting) {
+            $errors[] = "{$waiting} customer booking(s) are waiting for your decision. Open Bookings and accept or reject them first.";
+        }
+
         $unpaid = $lottery->tickets()->where('status', 'reserved')->count();
 
         return ['rows' => $rows, 'errors' => $errors, 'unpaid_bookings' => $unpaid];
     }
 
-    public function complete(Lottery $lottery, array $numbers): void
+    public function complete(Lottery $lottery, array $numbers, ?string $link = null): void
     {
         DB::transaction(function () use ($lottery, $numbers) {
             $lottery = Lottery::whereKey($lottery->id)->lockForUpdate()->firstOrFail();
@@ -72,6 +78,9 @@ class DrawService
             // Last write: after this the database refuses every change.
             $lottery->update(['status' => 'drawn', 'drawn_at' => now()]);
             AuditLog::record('draw.completed', $lottery, null, ['winners' => array_values($numbers)]);
+            if ($link) {
+                \App\Jobs\PostAnnouncement::dispatch($lottery->id, $link)->afterCommit();
+            }
         });
     }
 }

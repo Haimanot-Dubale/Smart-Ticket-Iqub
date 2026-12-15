@@ -20,6 +20,10 @@ export const constantRoutes = [
   },
   { path: '/login', component: () => import('@/views/login/index'), hidden: true },
   { path: '/results/:code', component: () => import('@/views/iqub/results'), meta: { public: true, title: 'Results' }, hidden: true },
+  { path: '/check/:ref?', component: () => import('@/views/iqub/check'), meta: { public: true, title: 'Check my ticket' }, hidden: true },
+  { path: '/a/:code', component: () => import('@/views/shop/home'), meta: { public: true, title: 'Tickets' }, hidden: true },
+  { path: '/a/:code/lottery/:lcode', component: () => import('@/views/shop/lottery'), meta: { public: true, title: 'Choose tickets' }, hidden: true },
+  { path: '/a/:code/booking/:ref', component: () => import('@/views/shop/booking'), meta: { public: true, title: 'My booking' }, hidden: true },
   { path: '/404', component: () => import('@/views/error-page/404'), hidden: true },
   {
     path: '/',
@@ -58,6 +62,26 @@ export const asyncRoutes = [
       name: 'Accounts',
       component: () => import('@/views/iqub/agents'),
       meta: { title: 'Accounts', icon: 'peoples', noCache: true, roles: ['admin', 'super_admin'] }
+    }]
+  },
+  {
+    path: '/bookings',
+    component: Layout,
+    children: [{
+      path: '',
+      name: 'Bookings',
+      component: () => import('@/views/iqub/bookings'),
+      meta: { title: 'Customer bookings', icon: 'shopping', noCache: true, roles: ['agent'] }
+    }]
+  },
+  {
+    path: '/shop-settings',
+    component: Layout,
+    children: [{
+      path: '',
+      name: 'ShopSettings',
+      component: () => import('@/views/iqub/shopSettings'),
+      meta: { title: 'My customer page', icon: 'link', noCache: true, roles: ['agent'] }
     }]
   },
   {

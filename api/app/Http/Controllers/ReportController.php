@@ -30,6 +30,13 @@ class ReportController extends Controller
             }
         }
 
+        if ($user->isAgent()) {
+            $waiting = \App\Models\Booking::where('agent_id', $user->id)->where('status', 'pending')->count();
+            if ($waiting) {
+                $alerts[] = ['type' => 'warning', 'lottery_id' => null, 'text' => "{$waiting} customer booking(s) are waiting for your decision. Open Bookings."];
+            }
+        }
+
         if (! SmsProvider::where('enabled', true)->exists()) {
             $alerts[] = ['type' => 'error', 'lottery_id' => null, 'text' => 'SMS is not set up: customers are NOT receiving messages. '.($user->role === 'super_admin' ? 'Open SMS settings and enable a provider.' : 'Ask the super admin to enable an SMS provider.')];
         }
@@ -105,6 +112,48 @@ class ReportController extends Controller
                 'name' => mb_substr($w->ticket->buyer_name, 0, 2).'***',
                 'phone' => Phone::mask($w->ticket->buyer_phone),
             ]),
+        ];
+    }
+
+    /** Public: a ticket holder enters the reference from the SMS. Nothing is shown without a valid reference. */
+    public function publicCheck(string $ref)
+    {
+        $notFound = fn () => abort(404, 'Reference not found. Check it against your SMS (example: K7QX2MAB-25).');
+        if (! preg_match('/^([A-Za-z0-9]{8})-(\d{1,5})$/D', trim($ref), $m)) {
+            $notFound();
+        }
+        $lottery = Lottery::where('public_code', strtoupper($m[1]))->with(['agent:id,name', 'prizes', 'winners.ticket'])->first();
+        $ticket = $lottery?->tickets()->where('number', (int) $m[2])->first();
+        if (! $lottery || ! $ticket) {
+            $notFound();
+        }
+
+        $stats = $lottery->tickets()->selectRaw("count(*) filter (where status = 'paid') as paid, count(*) filter (where status = 'reserved') as reserved")->first();
+        $drawn = $lottery->status === 'drawn';
+        $won = $drawn ? $lottery->winners->firstWhere('ticket_id', $ticket->id) : null;
+
+        return [
+            'lottery' => [
+                'name' => $lottery->name, 'round_no' => $lottery->round_no, 'owner' => $lottery->agent->name,
+                'status' => $lottery->status, 'price' => $lottery->ticket_price, 'draw_date' => $lottery->draw_date?->toDateString(),
+                'drawn_at' => $lottery->drawn_at, 'ticket_count' => $lottery->ticket_count,
+                'paid' => (int) $stats->paid, 'reserved' => (int) $stats->reserved,
+                'code' => $lottery->public_code,
+            ],
+            'ticket' => [
+                'number' => $ticket->number, 'status' => $ticket->status,
+                'name' => $ticket->buyer_name ? mb_substr($ticket->buyer_name, 0, 2).'***' : null,
+                'phone' => $ticket->buyer_phone ? Phone::mask($ticket->buyer_phone) : null,
+            ],
+            'result' => $drawn ? [
+                'you_won' => (bool) $won, 'rank' => $won?->rank,
+                'prize' => $won ? $lottery->prizes->firstWhere('rank', $won->rank)?->description : null,
+                'winners' => $lottery->winners->map(fn ($w) => [
+                    'rank' => $w->rank, 'number' => $w->ticket->number,
+                    'prize' => $lottery->prizes->firstWhere('rank', $w->rank)?->description,
+                    'name' => mb_substr($w->ticket->buyer_name, 0, 2).'***', 'phone' => Phone::mask($w->ticket->buyer_phone),
+                ]),
+            ] : null,
         ];
     }
 

@@ -25,10 +25,15 @@ class UserController extends Controller
                 fn ($attr, $value, $fail) => User::whereRaw('lower(username) = ?', [mb_strtolower($value)])->exists()
                     ? $fail('This username is taken.') : null],
             'phone' => 'required|string',
+            'agent_code' => ['nullable', 'alpha_num:ascii', 'min:3', 'max:10',
+                fn ($attr, $value, $fail) => $value && User::whereRaw('upper(agent_code) = ?', [mb_strtoupper($value)])->exists()
+                    ? $fail('This shop code is taken.') : null],
             'role' => ['required', Rule::in($this->manageable($request))],
         ]);
         $data['phone'] = Phone::normalize($data['phone']);
         abort_unless($data['phone'], 422, 'Phone must be 9 digits starting with 9 or 7.');
+
+        $data['agent_code'] = $data['role'] === 'agent' ? (mb_strtoupper($data['agent_code'] ?? '') ?: User::newAgentCode()) : null;
 
         $password = Str::password(12, symbols: false);
         $user = User::create($data + ['password' => $password, 'created_by' => $request->user()->id]);

@@ -13,6 +13,7 @@
         <el-button size="small" icon="el-icon-refresh" @click="load">Reload</el-button>
         <el-button size="small" icon="el-icon-download" @click="download">CSV</el-button>
         <el-button v-if="canSell" type="danger" size="small" @click="$refs.draw.open()">Draw completed</el-button>
+        <el-button v-if="drawn" type="primary" size="small" icon="el-icon-s-promotion" @click="$refs.announce.open(lottery)">Announce winners</el-button>
       </div>
 
       <el-alert v-if="drawn" :closable="false" type="success" style="margin-bottom:12px" :title="winnerText" />
@@ -71,6 +72,7 @@
       </el-dialog>
 
       <draw-dialog ref="draw" :lottery="lottery" @completed="load" />
+      <announce-dialog ref="announce" />
     </template>
   </div>
 </template>
@@ -78,10 +80,11 @@
 <script>
 import { lottery, saveTicket, releaseTicket, remindTicket, ticketHistory, findBuyer, exportCsv, dateTime } from '@/api/iqub'
 import DrawDialog from './components/DrawDialog'
+import AnnounceDialog from './components/AnnounceDialog'
 
 export default {
   name: 'Tickets',
-  components: { DrawDialog },
+  components: { DrawDialog, AnnounceDialog },
   data() {
     return {
       lottery: null, search: '', filter: 'all', dialog: false, saving: false, timer: null,

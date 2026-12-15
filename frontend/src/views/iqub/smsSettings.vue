@@ -55,6 +55,9 @@
             characters per SMS, so keep it short.
           </p>
         </el-tab-pane>
+        <el-tab-pane label="Public announcement" name="announce" lazy>
+          <announce-settings />
+        </el-tab-pane>
       </el-tabs>
 
       <el-dialog :title="'Configure ' + form.label" :visible.sync="dialog" width="680px" top="4vh">
@@ -142,6 +145,7 @@
 </template>
 
 <script>
+import AnnounceSettings from './components/AnnounceSettings'
 import { smsSettings, addSmsProvider, saveSmsProvider, deleteSmsProvider, testSmsProvider, saveSmsTemplate } from '@/api/iqub'
 
 const sample = {
@@ -151,6 +155,7 @@ const sample = {
 
 export default {
   name: 'SmsSettings',
+  components: { AnnounceSettings },
   data() {
     return {
       data: null, tab: 'providers', templates: [], dialog: false, saving: false, testing: false,
