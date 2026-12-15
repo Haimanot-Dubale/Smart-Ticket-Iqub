@@ -95,7 +95,7 @@ class Announcer
     {
         $lottery->loadMissing('agent:id,agent_code');
 
-        return Site::url('/#/a/'.$lottery->agent->agent_code.'/lottery/'.$lottery->public_code);
+        return Site::shopUrl($lottery->agent);
     }
 
     /** "1-5, 9, 12-14": consecutive numbers collapsed, cut off before Telegram's size limit. */
@@ -123,15 +123,16 @@ class Announcer
         return "🎟 New lottery is open: {$lottery->name}, Round {$lottery->round_no}\n"
             .'Price: '.number_format((float) $lottery->ticket_price, 2)." ETB per ticket · {$lottery->ticket_count} tickets\n"
             .($lottery->draw_date ? "Draw date: {$lottery->draw_date->toDateString()}\n" : '')
-            ."\n🏆 Prizes\n{$prizes}\n\nChoose your tickets and book online:\n".$this->bookLink($lottery);
+            ."\n🏆 Prizes\n{$prizes}\n\nChoose your ticket and book online (customer page):\n".$this->bookLink($lottery);
     }
 
     /** The live board: one message per lottery, edited whenever a ticket changes. */
     public function boardText(Lottery $lottery): string
     {
+        $lottery->loadMissing('agent:id,agent_code');
         $head = "🎟 {$lottery->name}, Round {$lottery->round_no}\n";
         if ($lottery->status === 'drawn') {
-            return $head."🔒 The draw is completed. No more tickets.\nResults: ".Site::url('/#/results/'.$lottery->public_code);
+            return $head."🔒 The draw is completed. No more tickets.\nResults: ".Site::agentUrl($lottery->agent, '/#/results/'.$lottery->public_code);
         }
 
         $status = $lottery->tickets()->pluck('status', 'number');

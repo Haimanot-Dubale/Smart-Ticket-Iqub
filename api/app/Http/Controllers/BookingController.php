@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Services\BookingService;
 use App\Support\Phone;
+use App\Support\Site;
 use Illuminate\Http\Request;
 
 /** The agent's own inbox of online bookings, and the agent's customer page settings. */
@@ -49,6 +50,9 @@ class BookingController extends Controller
 
     public function settings(Request $request)
     {
+        // The address in this browser is the customer page address: remember it for Telegram and SMS links.
+        Site::rememberAgentBase($request->user(), $request);
+
         return $this->settingsOf($request->user());
     }
 
@@ -82,6 +86,7 @@ class BookingController extends Controller
             422, 'Add at least one payment method (Telebirr, CBE or another bank) before opening your page.');
 
         $agent->update($data);
+        Site::rememberAgentBase($agent, $request);
 
         return $this->settingsOf($agent->refresh());
     }

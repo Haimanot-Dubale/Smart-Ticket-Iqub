@@ -29,7 +29,7 @@ class SmsService
             'price' => number_format((float) $lottery->ticket_price, 2).' ETB',
             'reference' => "{$lottery->public_code}-{$ticket->number}",
             'agent_name' => $lottery->agent->name ?? '',
-            'check_link' => Site::url('/#/check/'.$lottery->public_code.'-'.$ticket->number),
+            'check_link' => Site::agentUrl($lottery->agent, '/#/check/'.$lottery->public_code.'-'.$ticket->number),
             'prize' => '', 'rank' => '',
         ];
         $values = array_merge($values, $extra);
@@ -78,8 +78,8 @@ class SmsService
             'cbe' => $agent->cbe_account ?: '-',
             'hold_minutes' => $agent->booking_hold_minutes,
             'check_link' => $type === 'paid'
-                ? Site::url('/#/check/'.$lottery->public_code.'-'.$first)
-                : Site::url('/#/a/'.$agent->agent_code.'/booking/'.$booking->reference),
+                ? Site::agentUrl($agent, '/#/check/'.$lottery->public_code.'-'.$first)
+                : Site::shopUrl($agent, '/booking/'.$booking->reference),
             'prize' => '', 'rank' => '',
         ];
         $body = preg_replace_callback('/\{(\w+)\}/', fn ($m) => (string) ($values[$m[1]] ?? $m[0]), $template->body);

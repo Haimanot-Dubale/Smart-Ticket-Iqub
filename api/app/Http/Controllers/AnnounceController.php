@@ -68,11 +68,11 @@ class AnnounceController extends Controller
     /** Re-post a finished draw to the lottery owner's own Telegram channel. */
     public function post(Request $request, int $id)
     {
-        $lottery = Lottery::visibleTo($request->user())->where('status', 'drawn')->findOrFail($id);
+        $lottery = Lottery::visibleTo($request->user())->where('status', 'drawn')->with('agent:id,agent_code')->findOrFail($id);
         abort_unless(Announcer::telegram($lottery->agent_id)['enabled'], 422, $request->user()->isAgent()
             ? 'Telegram posting is not switched on. Open My customer page and set up your Telegram channel.'
             : 'This agent has not set up a Telegram channel.');
-        PostAnnouncement::dispatch($lottery->id, Site::url('/#/results/'.$lottery->public_code), true);
+        PostAnnouncement::dispatch($lottery->id, Site::agentUrl($lottery->agent ?? $request->user(), '/#/results/'.$lottery->public_code), true);
 
         return ['queued' => true];
     }

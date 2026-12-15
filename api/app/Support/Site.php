@@ -33,6 +33,32 @@ class Site
         return $render !== '' ? $render : ($configured ?: 'http://localhost');
     }
 
+    /**
+     * Links for ONE agent's customers. The base is the exact address the agent has open when they use
+     * "My customer page" (the same address as their customer page link), so posts and SMS send
+     * customers to the page the agent shares, never to a default or localhost address.
+     */
+    public static function agentUrl(\App\Models\User $agent, string $path = ''): string
+    {
+        $base = Setting::read('shop_base.'.$agent->id)['url'] ?? self::base();
+
+        return rtrim($base, '/').'/'.ltrim($path, '/');
+    }
+
+    public static function shopUrl(\App\Models\User $agent, string $suffix = ''): string
+    {
+        return self::agentUrl($agent, '/#/a/'.$agent->agent_code.$suffix);
+    }
+
+    public static function rememberAgentBase(\App\Models\User $agent, Request $request): void
+    {
+        $root = rtrim($request->getSchemeAndHttpHost(), '/');
+        if (self::isLocal($root) || (Setting::read('shop_base.'.$agent->id)['url'] ?? null) === $root) {
+            return;
+        }
+        Setting::write('shop_base.'.$agent->id, ['url' => $root]);
+    }
+
     /** Called for every signed-in request: remember the address people really use. Cheap (checked every 5 minutes). */
     public static function learn(Request $request): void
     {

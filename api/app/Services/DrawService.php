@@ -61,7 +61,7 @@ class DrawService
 
     public function complete(Lottery $lottery, array $numbers, ?string $link = null): void
     {
-        DB::transaction(function () use ($lottery, $numbers) {
+        DB::transaction(function () use ($lottery, $numbers, $link) {
             $lottery = Lottery::whereKey($lottery->id)->lockForUpdate()->firstOrFail();
             abort_if($lottery->status !== 'active', 423, 'This draw is already completed.');
 
