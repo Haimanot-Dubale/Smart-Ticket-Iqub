@@ -3,7 +3,7 @@
     <template v-if="form">
       <el-alert
         type="info" :closable="false" show-icon style="margin-bottom:12px"
-        title="Automatic posting is possible for Telegram channels. Facebook and TikTok need a business-verified app to post automatically, so use the Announce button to get the link, text and picture for them."
+        title="This is YOUR bot and YOUR channel: only your draw results are posted there. Automatic posting is possible for Telegram channels. Facebook and TikTok need a business-verified app to post automatically, so use the Announce button to get the link, text and picture for them."
       />
       <el-steps direction="vertical" :active="3" style="margin-bottom:12px">
         <el-step title="Create a bot" description="In Telegram open @BotFather, send /newbot, and copy the token it gives you." />
@@ -17,7 +17,12 @@
           <el-button v-if="form.has_token" type="text" @click="clearToken = true">remove saved token</el-button>
         </el-form-item>
         <el-form-item label="Channel"><el-input v-model="form.chat_id" placeholder="@mychannel or -1001234567890" /></el-form-item>
-        <el-form-item label="Message">
+        <el-form-item label="What to post">
+          <el-checkbox v-model="form.post_new">When I open a new lottery (with prizes and the booking link)</el-checkbox><br>
+          <el-checkbox v-model="form.board">Live ticket board: one message with available 🟢, booked 🟡 and paid 🔴 numbers, edited automatically when tickets change</el-checkbox><br>
+          <el-checkbox v-model="form.post_changes">A separate message for every ticket change (can be many; Telegram allows about 20 posts a minute)</el-checkbox>
+        </el-form-item>
+        <el-form-item label="Draw result message">
           <el-input v-model="form.template" type="textarea" :rows="6" maxlength="1500" show-word-limit />
           <div style="margin-top:6px">
             Insert:
@@ -51,7 +56,7 @@ export default {
       this.saving = true
       try {
         this.form = await saveAnnounceSettings({
-          enabled: this.form.enabled, chat_id: this.form.chat_id, template: this.form.template,
+          enabled: this.form.enabled, post_new: this.form.post_new, board: this.form.board, post_changes: this.form.post_changes, chat_id: this.form.chat_id, template: this.form.template,
           bot_token: this.token, clear_token: this.clearToken
         })
         this.token = ''

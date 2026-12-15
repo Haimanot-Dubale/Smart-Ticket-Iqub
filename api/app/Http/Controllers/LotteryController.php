@@ -60,7 +60,9 @@ class LotteryController extends Controller
             return $lottery;
         });
 
-        return response()->json($lottery->load('prizes'), 201);
+        \App\Services\TelegramFeed::lotteryOpened($lottery->load('prizes'));
+
+        return response()->json($lottery, 201);
     }
 
     public function update(Request $request, int $id)
@@ -89,6 +91,7 @@ class LotteryController extends Controller
             $lottery->prizes()->delete();
             $this->savePrizes($lottery, $data['prizes']);
             AuditLog::record('lottery.edited', $lottery, null, ['before' => $before]);
+            \App\Services\TelegramFeed::board($lottery);
 
             return $lottery->load('prizes');
         });

@@ -34,6 +34,10 @@ class TicketService
             AuditLog::record($before['status'] === 'available' ? 'ticket.sold' : 'ticket.edited',
                 $lottery, $ticket->number, ['before' => $before, 'after' => $after]);
 
+            if ($before['status'] !== $after['status']) {
+                TelegramFeed::ticketsChanged($lottery, [$ticket->number], $ticket->status, $ticket->buyer_name);
+            }
+
             // A name-only correction does not cost the agent another SMS.
             if ($before['status'] !== $after['status'] || $before['buyer_phone'] !== $after['buyer_phone']) {
                 $this->sms->ticket($lottery, $ticket, $ticket->status);
@@ -55,6 +59,7 @@ class TicketService
                 'reserved_at' => null, 'paid_at' => null, 'version' => $ticket->version + 1,
             ])->save();
             AuditLog::record('ticket.released', $lottery, $ticket->number, ['before' => $before, 'reason' => $reason]);
+            TelegramFeed::ticketsChanged($lottery, [$ticket->number], 'released');
 
             return $ticket;
         });

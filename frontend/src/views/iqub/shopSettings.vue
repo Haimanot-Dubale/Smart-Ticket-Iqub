@@ -43,14 +43,21 @@
 
       <el-button type="primary" :loading="busy" @click="save">Save</el-button>
     </el-form>
+
+    <el-card v-if="form" shadow="never" style="margin-top:20px">
+      <div slot="header"><b>My Telegram channel (winners are posted here automatically)</b></div>
+      <announce-settings />
+    </el-card>
   </div>
 </template>
 
 <script>
 import { shopSettings, saveShopSettings } from '@/api/iqub'
+import AnnounceSettings from './components/AnnounceSettings'
 
 export default {
   name: 'ShopSettings',
+  components: { AnnounceSettings },
   data() { return { form: null, busy: false }},
   computed: {
     text() { return encodeURIComponent('Buy your ticket online: ' + this.form.shop_url) },

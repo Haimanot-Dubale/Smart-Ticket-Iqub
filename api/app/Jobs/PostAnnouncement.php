@@ -19,10 +19,10 @@ class PostAnnouncement implements ShouldQueue
     public function handle(Announcer $announcer): void
     {
         $lottery = Lottery::where('status', 'drawn')->find($this->lotteryId);
-        if (! $lottery || (! $this->force && ! Announcer::telegram()['enabled'])) {
+        if (! $lottery || (! $this->force && ! Announcer::telegram($lottery->agent_id)['enabled'])) {
             return;
         }
-        $result = $announcer->sendTelegram($announcer->text($lottery, $this->link));
+        $result = $announcer->sendTelegram($lottery->agent_id, $announcer->text($lottery, $this->link));
         AuditLog::create([
             'agent_id' => $lottery->agent_id, 'lottery_id' => $lottery->id, 'action' => 'announce.telegram',
             'changes' => $result, 'created_at' => now(),

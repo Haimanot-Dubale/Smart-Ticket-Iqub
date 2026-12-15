@@ -63,6 +63,7 @@ class BookingService
                 'ip' => request()->ip(),
             ]);
             AuditLog::record('booking.created', $lottery, null, ['reference' => $booking->reference, 'tickets' => $numbers]);
+            TelegramFeed::ticketsChanged($lottery, $numbers, 'reserved', $name);
 
             return $booking;
         });
@@ -113,6 +114,7 @@ class BookingService
             }
             $booking->update(['status' => 'confirmed', 'decided_at' => now(), 'decided_by' => $by->id]);
             AuditLog::record('booking.confirmed', $lottery, null, ['reference' => $booking->reference]);
+            TelegramFeed::ticketsChanged($lottery, $booking->ticket_numbers, 'paid', $booking->customer_name);
             $this->sms->booking($booking, 'paid');
 
             return $booking;
@@ -162,6 +164,7 @@ class BookingService
                     ])->save();
                     AuditLog::record('ticket.released', $lottery, $ticket->number, ['reason' => "booking {$booking->reference} {$status}"]);
                 }
+                TelegramFeed::ticketsChanged($lottery, $tickets->pluck('number')->all(), 'released');
             }
             $booking->update(['status' => $status, 'decided_at' => now(), 'decided_by' => $decidedBy, 'note' => $note ? mb_substr($note, 0, 200) : null]);
             if ($lottery) {

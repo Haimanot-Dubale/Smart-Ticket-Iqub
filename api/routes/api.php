@@ -61,7 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
             });
         });
 
-        Route::middleware('account:super_admin')->prefix('announce-settings')->group(function () {
+        Route::middleware('account:agent')->prefix('announce-settings')->group(function () {
             Route::get('/', [AnnounceController::class, 'show']);
             Route::put('/', [AnnounceController::class, 'update']);
             Route::post('test', [AnnounceController::class, 'test'])->middleware('throttle:5,1');

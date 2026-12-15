@@ -64,9 +64,11 @@ After a draw is completed, open **Draw history** (or the lottery's ticket page) 
 - **Public results page**: a link anyone can open without logging in. Names and phones are partly hidden.
 - **Copy message** and **Share on Telegram / Facebook / WhatsApp** buttons.
 - **Download result picture** (1080x1350): post it on TikTok, Facebook, Instagram or as a Telegram story.
-- **Post to the Telegram channel**: automatic when a draw completes, once the super admin sets it up under
-  **SMS settings, Public announcement** (create a bot with @BotFather, add it as an admin of your channel,
-  enter the token and the channel, press **Send test post**).
+- **Post to the Telegram channel**: automatic when a draw completes. Every agent sets up their OWN bot and channel under
+  **My customer page, My Telegram channel** (create a bot with @BotFather, add it as an admin of the channel,
+  enter the token and the channel, press **Send test post**). Results of one agent never go to another agent's channel.
+  The same channel also gets (agent's choice): a post when a new lottery opens, a **live ticket board** message that is edited
+  automatically when tickets turn yellow (booked), red (paid) or green (released), and optionally one message per ticket change.
 
 Facebook and TikTok cannot be posted to automatically without a verified business app, so those two are
 manual: use the picture and the copied message. Set `APP_URL` in Render to your site address.

@@ -78,6 +78,7 @@ class DrawService
             // Last write: after this the database refuses every change.
             $lottery->update(['status' => 'drawn', 'drawn_at' => now()]);
             AuditLog::record('draw.completed', $lottery, null, ['winners' => array_values($numbers)]);
+            \App\Services\TelegramFeed::board($lottery);
             if ($link) {
                 \App\Jobs\PostAnnouncement::dispatch($lottery->id, $link)->afterCommit();
             }
