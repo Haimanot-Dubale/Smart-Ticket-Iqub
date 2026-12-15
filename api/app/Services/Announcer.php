@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Site;
 use App\Models\Lottery;
 use App\Models\Setting;
 use App\Support\Phone;
@@ -94,7 +95,7 @@ class Announcer
     {
         $lottery->loadMissing('agent:id,agent_code');
 
-        return url('/#/a/'.$lottery->agent->agent_code.'/lottery/'.$lottery->public_code);
+        return Site::url('/#/a/'.$lottery->agent->agent_code.'/lottery/'.$lottery->public_code);
     }
 
     /** "1-5, 9, 12-14": consecutive numbers collapsed, cut off before Telegram's size limit. */
@@ -130,7 +131,7 @@ class Announcer
     {
         $head = "🎟 {$lottery->name}, Round {$lottery->round_no}\n";
         if ($lottery->status === 'drawn') {
-            return $head."🔒 The draw is completed. No more tickets.\nResults: ".url('/#/results/'.$lottery->public_code);
+            return $head."🔒 The draw is completed. No more tickets.\nResults: ".Site::url('/#/results/'.$lottery->public_code);
         }
 
         $status = $lottery->tickets()->pluck('status', 'number');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Site;
 use App\Models\AuditLog;
 use App\Models\Lottery;
 use App\Models\SmsMessage;
@@ -91,7 +92,7 @@ class TicketController extends Controller
         $request->validate(['confirm_round' => 'required|integer']);
         abort_if((int) $request->input('confirm_round') !== (int) $lottery->round_no,
             422, 'The round number you typed does not match.');
-        $draw->complete($lottery, $numbers, url('/#/results/'.$lottery->public_code));
+        $draw->complete($lottery, $numbers, Site::url('/#/results/'.$lottery->public_code));
 
         return ['completed' => true];
     }

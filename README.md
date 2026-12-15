@@ -71,7 +71,7 @@ After a draw is completed, open **Draw history** (or the lottery's ticket page) 
   automatically when tickets turn yellow (booked), red (paid) or green (released), and optionally one message per ticket change.
 
 Facebook and TikTok cannot be posted to automatically without a verified business app, so those two are
-manual: use the picture and the copied message. Set `APP_URL` in Render to your site address.
+manual: use the picture and the copied message. Links inside SMS and Telegram posts use your real site address automatically (learned from the address agents log in on, or Render's own URL); setting `APP_URL` is optional.
 
 ## 6. Customers check their own ticket
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Site;
 use App\Jobs\PostAnnouncement;
 use App\Models\AuditLog;
 use App\Models\Lottery;
@@ -71,7 +72,7 @@ class AnnounceController extends Controller
         abort_unless(Announcer::telegram($lottery->agent_id)['enabled'], 422, $request->user()->isAgent()
             ? 'Telegram posting is not switched on. Open My customer page and set up your Telegram channel.'
             : 'This agent has not set up a Telegram channel.');
-        PostAnnouncement::dispatch($lottery->id, url('/#/results/'.$lottery->public_code), true);
+        PostAnnouncement::dispatch($lottery->id, Site::url('/#/results/'.$lottery->public_code), true);
 
         return ['queued' => true];
     }

@@ -15,6 +15,8 @@ class EnsureAccount
         abort_if($user->must_change_password, 403, 'Change your temporary password first.');
         abort_if($roles && ! in_array($user->role, $roles, true), 403, 'You are not allowed to do this.');
 
+        \App\Support\Site::learn($request);
+
         return $next($request);
     }
 }
