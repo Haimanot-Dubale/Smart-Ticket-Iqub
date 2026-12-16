@@ -25,7 +25,11 @@ class LotteryController extends Controller
     public function show(Request $request, int $id)
     {
         return Lottery::visibleTo($request->user())->withTicketStats()
-            ->with(['prizes', 'tickets', 'winners.ticket', 'agent:id,name'])->findOrFail($id);
+            // Only tickets that have a story are sent (sold, booked, or released once). The page fills in the untouched
+            // available ones itself, so a lottery with 100,000 tickets stays light. Untouched tickets have version 0.
+            ->with(['prizes', 'winners.ticket', 'agent:id,name',
+                'tickets' => fn ($q) => $q->where(fn ($w) => $w->where('status', '<>', 'available')->orWhere('version', '>', 0))])
+            ->findOrFail($id);
     }
 
     public function nextRound(Request $request)
@@ -124,15 +128,21 @@ class LotteryController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:100',
             'round_no' => 'required|integer|min:1',
-            'ticket_count' => 'required|integer|min:1|max:5000',
+            'ticket_count' => 'required|integer|min:1|max:'.Lottery::MAX_TICKETS,
             'ticket_price' => 'required|numeric|min:1|max:10000000',
             'hold_hours' => 'required|integer|min:1|max:720',
             'draw_date' => 'nullable|date_format:Y-m-d',
+            'logo' => 'nullable|string',
             'prizes' => 'required|array|min:1|max:5',
             'prizes.*.description' => 'required|string|max:150',
             'prizes.*.amount' => 'nullable|numeric|min:0',
         ]);
         $data['name'] = trim($data['name']);
+        // 'logo' absent = keep the current one; empty string = remove it; a data URL = replace it.
+        if ($request->exists('logo')) {
+            $data['logo_data'] = \App\Support\Logo::clean($data['logo'] ?? null);
+        }
+        unset($data['logo']);
         abort_if(count($data['prizes']) > $data['ticket_count'], 422, 'There are more prizes than tickets.');
 
         return $data;

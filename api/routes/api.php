@@ -15,8 +15,11 @@ Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1
 Route::get('public/check/{ref}', [ReportController::class, 'publicCheck'])->middleware('throttle:15,1');
 Route::get('public/results/{code}', [ReportController::class, 'publicResults'])->middleware('throttle:30,1');
 
+Route::get('public/logo/{lcode}', [ShopController::class, 'lotteryLogoImage'])->where('lcode', '[A-Za-z0-9]{8}')->middleware('throttle:120,1');
+
 Route::prefix('public/shop/{code}')->where(['code' => '[A-Za-z0-9]{3,12}'])->group(function () {
     Route::get('/', [ShopController::class, 'home'])->middleware('throttle:60,1');
+    Route::get('logo', [ShopController::class, 'shopLogo'])->middleware('throttle:120,1');
     Route::get('lotteries/{lcode}', [ShopController::class, 'lottery'])->where('lcode', '[A-Za-z0-9]{8}')->middleware('throttle:90,1');
     Route::post('lotteries/{lcode}/book', [ShopController::class, 'book'])->where('lcode', '[A-Za-z0-9]{8}')->middleware('throttle:8,1');
     Route::get('bookings/{ref}', [ShopController::class, 'status'])->middleware('throttle:60,1');

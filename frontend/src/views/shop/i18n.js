@@ -50,6 +50,33 @@ const dict = {
   }
 }
 
+const extra = {
+  am: {
+    tagline: 'ቲኬትዎን በመስመር ላይ ይምረጡ፣ በቴሌ ብር ወይም በባንክ ይክፈሉ፣ ዕድልዎን ይሞክሩ!',
+    stActive: 'ንቁ ዕጣዎች', stFree: 'ክፍት ቲኬቶች', stWinners: 'የቀደሙ አሸናፊዎች',
+    firstPrize: 'የመጀመሪያ ሽልማት', otherPrizes: 'ሌሎች ሽልማቶች', freeShort: 'ክፍት', bookedShort: 'ተይዟል', paidShort: 'ተከፍሏል',
+    almost: 'ሊያልቅ ነው!', soldOut: 'ተሽጦ አልቋል', today: 'ዛሬ ይወጣል', tomorrow: 'ነገ ይወጣል', daysLeft: 'ለዕጣው {n} ቀን ቀርቷል', passed: 'የዕጣ ቀኑ አልፏል',
+    howTitle: 'እንዴት ይሰራል?', how1t: 'ቲኬት ይምረጡ', how1d: 'አረንጓዴ ቁጥር ይንኩ፣ ስምና ስልክ ያስገቡ።',
+    how2t: 'ይክፈሉ', how2d: 'በቴሌ ብር ወይም በንግድ ባንክ ወደ ኤጀንቱ ይክፈሉ።', how3t: 'ማረጋገጫ ያግኙ', how3d: 'ኤጀንቱ ክፍያውን ሲያረጋግጥ ኤስኤምኤስ ይደርስዎታል።',
+    previous: 'ያለፉ ዕጣዎች እና አሸናፊዎች', soldTickets: 'የተሸጡ ቲኬቶች', fullResult: 'ሙሉ ውጤት', showMore: 'ተጨማሪ አሳይ', drawnOn: 'የወጣበት',
+    share: 'ገጹን አጋራ', copyLink: 'ሊንክ ቅዳ', lucky: '🍀 ዕድል ምረጥልኝ', onlyFree: 'ክፍት ብቻ አሳይ', jump: 'ቁጥር ፈልግ', noFree: 'ክፍት ቲኬት የለም',
+    liveBoard: 'የቲኬቶች ሁኔታ (በቀጥታ)'
+  },
+  en: {
+    tagline: 'Pick your ticket online, pay by Telebirr or bank, and try your luck!',
+    stActive: 'Active lotteries', stFree: 'Tickets available', stWinners: 'Past winners',
+    firstPrize: 'First prize', otherPrizes: 'More prizes', freeShort: 'Available', bookedShort: 'Booked', paidShort: 'Paid',
+    almost: 'Almost sold out!', soldOut: 'Sold out', today: 'Draw is today', tomorrow: 'Draw is tomorrow', daysLeft: '{n} days until the draw', passed: 'Draw date has passed',
+    howTitle: 'How it works', how1t: 'Pick tickets', how1d: 'Tap green numbers, enter your name and phone.',
+    how2t: 'Pay', how2d: 'Send the money to the agent by Telebirr or CBE.', how3t: 'Get confirmation', how3d: 'You get an SMS when the agent confirms your payment.',
+    previous: 'Previous draws and winners', soldTickets: 'tickets sold', fullResult: 'Full result', showMore: 'Show more', drawnOn: 'Drawn',
+    share: 'Share this page', copyLink: 'Copy link', lucky: '🍀 Pick a lucky ticket', onlyFree: 'Show available only', jump: 'Find a number', noFree: 'No ticket available',
+    liveBoard: 'Live ticket board'
+  }
+}
+Object.assign(dict.am, extra.am)
+Object.assign(dict.en, extra.en)
+
 function load() {
   try { return localStorage.getItem('iqub_lang') === 'en' ? 'en' : 'am' } catch (e) { return 'am' }
 }

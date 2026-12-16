@@ -12,9 +12,9 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'username', 'email', 'phone', 'password', 'role', 'is_active', 'must_change_password', 'created_by',
         'agent_code', 'telebirr_phone', 'cbe_account', 'account_holder', 'other_bank_name', 'other_bank_account',
-        'shop_enabled', 'shop_message', 'booking_hold_minutes', 'notify_sms'];
+        'shop_logo', 'shop_enabled', 'shop_message', 'booking_hold_minutes', 'notify_sms'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'shop_logo'];
 
     protected function casts(): array
     {

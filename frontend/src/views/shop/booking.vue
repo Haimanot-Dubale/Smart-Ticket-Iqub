@@ -8,7 +8,8 @@
         <el-step :title="t('step3')" />
       </el-steps>
 
-      <div class="card">
+      <div class="card stub" :class="b.status">
+        <div class="stub-top">{{ b.agent.name }}</div>
         <div class="muted">{{ t('bookingRef') }} — {{ t('saveRef') }}</div>
         <div class="ref">{{ b.reference }}</div>
         <div>{{ b.lottery.name }} · {{ t('round') }} {{ b.lottery.round_no }}</div>
@@ -145,7 +146,11 @@ export default {
 </script>
 
 <style scoped>
-.card { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card { background: #fff; border-radius: 16px; padding: 16px; margin: 12px 0; box-shadow: 0 2px 10px rgba(16, 40, 30, .08); }
+.stub { border-top: 8px solid #f5c518; position: relative; }
+.stub.confirmed { border-top-color: #2e8b3d; }
+.stub.rejected, .stub.expired, .stub.cancelled { border-top-color: #d32f2f; }
+.stub-top { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #6d7a74; margin-bottom: 4px; }
 .muted { color: #777; font-size: 13px; }
 .ref { font-size: 28px; font-weight: 800; letter-spacing: 3px; color: #1b5e20; }
 .amt { font-size: 20px; color: #d32f2f; }

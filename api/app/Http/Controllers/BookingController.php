@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\User;
 use App\Services\BookingService;
+use App\Support\Logo;
 use App\Support\Phone;
 use App\Support\Site;
 use Illuminate\Http\Request;
@@ -70,6 +71,7 @@ class BookingController extends Controller
             'other_bank_account' => ['nullable', 'regex:/^[0-9A-Za-z\- ]{4,30}$/'],
             'shop_message' => 'nullable|string|max:300',
             'booking_hold_minutes' => 'required|integer|min:10|max:1440',
+            'shop_logo' => 'nullable|string',
             'shop_enabled' => 'required|boolean',
             'notify_sms' => 'required|boolean',
         ]);
@@ -81,6 +83,12 @@ class BookingController extends Controller
             $data['telebirr_phone'] = null;
         }
         $data['agent_code'] = mb_strtoupper($data['agent_code']);
+        // absent = keep the current logo, empty = remove it, data URL = replace it
+        if ($request->exists('shop_logo')) {
+            $data['shop_logo'] = Logo::clean($data['shop_logo'] ?? null);
+        } else {
+            unset($data['shop_logo']);
+        }
 
         abort_if($data['shop_enabled'] && ! ($data['telebirr_phone'] || filled($data['cbe_account'] ?? null) || filled($data['other_bank_account'] ?? null)),
             422, 'Add at least one payment method (Telebirr, CBE or another bank) before opening your page.');
@@ -96,7 +104,7 @@ class BookingController extends Controller
         return $agent->only([
             'agent_code', 'telebirr_phone', 'cbe_account', 'account_holder', 'other_bank_name', 'other_bank_account',
             'shop_enabled', 'shop_message', 'booking_hold_minutes', 'notify_sms',
-        ]) + ['shop_url' => url('/#/a/'.$agent->agent_code)];
+        ]) + ['shop_url' => url('/#/a/'.$agent->agent_code), 'has_logo' => ! empty($agent->shop_logo)];
     }
 
     private function own(Request $request, int $id): Booking

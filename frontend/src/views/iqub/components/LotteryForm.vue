@@ -6,9 +6,15 @@
           <el-option v-for="a in agents" :key="a.id" :label="`${a.name} (${a.username})`" :value="a.id" />
         </el-select>
       </el-form-item>
+      <el-form-item label="Logo (shown to customers on your page)">
+        <logo-upload v-model="form.logo" :current="currentLogo" />
+      </el-form-item>
       <el-form-item label="Lottery name"><el-input v-model="form.name" maxlength="100" @blur="suggestRound" /></el-form-item>
       <el-form-item label="Round number"><el-input-number v-model="form.round_no" :min="1" :precision="0" /></el-form-item>
-      <el-form-item label="Number of tickets"><el-input-number v-model="form.ticket_count" :min="1" :max="5000" :precision="0" /></el-form-item>
+      <el-form-item label="Number of tickets (up to 100,000)">
+        <el-input-number v-model="form.ticket_count" :min="1" :max="100000" :precision="0" />
+        <div v-if="form.ticket_count > 20000" style="color:#e6a23c;font-size:12px">Very large lottery: creating it takes a few seconds.</div>
+      </el-form-item>
       <el-form-item label="Ticket price (ETB)"><el-input-number v-model="form.ticket_price" :min="1" :precision="2" /></el-form-item>
       <el-form-item label="Flag unpaid bookings after (hours)"><el-input-number v-model="form.hold_hours" :min="1" :max="720" :precision="0" /></el-form-item>
       <el-form-item label="Draw date (optional)">
@@ -45,6 +51,7 @@
 </template>
 
 <script>
+import LogoUpload from './LogoUpload'
 import { createLottery, updateLottery, nextRound, users, money } from '@/api/iqub'
 
 const blank = () => ({
@@ -54,10 +61,14 @@ const blank = () => ({
 
 export default {
   name: 'LotteryForm',
+  components: { LogoUpload },
   data() {
     return { visible: false, saving: false, form: blank(), agents: [] }
   },
   computed: {
+    currentLogo() {
+      return this.form.id && this.form.has_logo ? `/api/public/logo/${this.form.public_code}?v=${Date.now()}` : ''
+    },
     isAdmin() { return this.$store.getters.user.role !== 'agent' },
     revenue() { return this.form.ticket_count * this.form.ticket_price },
     prizeTotal() { return this.form.prizes.reduce((sum, p) => sum + Number(p.amount || 0), 0) },

@@ -150,4 +150,31 @@ class IqubTest extends TestCase
         $this->getJson('/api/public/shop/AG1234')->assertNotFound();
         $this->getJson('/api/public/shop/NOPE99')->assertNotFound();
     }
+
+    public function test_shop_front_page_shows_stats_logo_winners_and_rejects_bad_logos(): void
+    {
+        Queue::fake();
+        $agent = $this->shopAgent();
+        Sanctum::actingAs($agent);
+        $png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+        $this->putJson('/api/shop-settings', ['agent_code' => 'AG1234', 'telebirr_phone' => '911000000', 'booking_hold_minutes' => 30,
+            'shop_enabled' => true, 'notify_sms' => false, 'shop_logo' => 'data:image/svg+xml;base64,PHN2Zy8+'])->assertStatus(422);
+        $this->putJson('/api/shop-settings', ['agent_code' => 'AG1234', 'telebirr_phone' => '911000000', 'booking_hold_minutes' => 30,
+            'shop_enabled' => true, 'notify_sms' => false, 'shop_logo' => $png])->assertOk()->assertJsonPath('has_logo', true);
+
+        $id = $this->lottery();
+        $this->putJson("/api/lotteries/{$id}", ['name' => 'Weekly', 'round_no' => 1, 'ticket_count' => 10, 'ticket_price' => 100, 'hold_hours' => 24,
+            'prizes' => [['description' => '500 ETB', 'amount' => 500]], 'logo' => $png])->assertOk();
+        $code = \App\Models\Lottery::find($id)->public_code;
+
+        $home = $this->getJson('/api/public/shop/AG1234')->assertOk();
+        $home->assertJsonPath('totals.active', 1)->assertJsonPath('active.0.available', 10);
+        $this->assertStringContainsString('/api/public/logo/'.$code, $home->json('active.0.logo_url'));
+        $this->assertStringContainsString('/logo', $home->json('agent.logo_url'));
+        $this->get("/api/public/logo/{$code}")->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get('/api/public/shop/AG1234/logo')->assertOk()->assertHeader('Content-Type', 'image/png');
+        // the logo itself never travels inside normal JSON lists
+        $this->assertStringNotContainsString('base64', json_encode($this->getJson('/api/lotteries')->json()));
+    }
 }

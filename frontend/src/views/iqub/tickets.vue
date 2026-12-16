@@ -18,6 +18,15 @@
 
       <el-alert v-if="drawn" :closable="false" type="success" style="margin-bottom:12px" :title="winnerText" />
 
+      <el-pagination
+        v-if="matching.length > pageSize"
+        small
+        layout="prev, pager, next, total"
+        :page-size="pageSize"
+        :total="matching.length"
+        :current-page.sync="page"
+        style="margin-bottom:12px"
+      />
       <div class="grid">
         <button
           v-for="t in visibleTickets"
@@ -31,6 +40,16 @@
           <small>{{ overdue(t) ? 'OVERDUE' : labels[t.status] }}</small>
         </button>
       </div>
+
+      <el-pagination
+        v-if="matching.length > pageSize"
+        small
+        layout="prev, pager, next"
+        :page-size="pageSize"
+        :total="matching.length"
+        :current-page.sync="page"
+        style="margin-top:12px"
+      />
 
       <el-dialog :title="`Ticket #${current.number}`" :visible.sync="dialog" width="440px">
         <el-form label-position="top" @submit.native.prevent="save">
@@ -87,7 +106,7 @@ export default {
   components: { DrawDialog, AnnounceDialog },
   data() {
     return {
-      lottery: null, search: '', filter: 'all', dialog: false, saving: false, timer: null,
+      lottery: null, page: 1, pageSize: 300, search: '', filter: 'all', dialog: false, saving: false, timer: null,
       current: {}, form: { name: '', phone: '', status: 'paid' }, history: [],
       buyer: { names: [], numbers: [] },
       labels: { available: 'free', reserved: 'unpaid', paid: 'paid' }
@@ -96,13 +115,37 @@ export default {
   computed: {
     drawn() { return this.lottery.status === 'drawn' },
     canSell() { return !this.drawn && this.lottery.agent_id === this.$store.getters.user.id },
-    visibleTickets() {
+    // Only tickets with a story come from the server; untouched available ones are made here.
+    taken() {
+      const map = {}
+      this.lottery.tickets.forEach(t => { map[t.number] = t })
+      return map
+    },
+    // The ticket numbers that match the filter and the search box (a plain list of numbers, light even for 100,000).
+    matching() {
       const q = this.search.trim().toLowerCase()
-      return this.lottery.tickets.filter(t => {
-        if (this.filter !== 'all' && t.status !== this.filter) return false
-        if (!q) return true
-        return String(t.number) === q || (t.buyer_name || '').toLowerCase().includes(q) ||
-          (q.length >= 4 && (t.buyer_phone || '').includes(q.replace(/^0/, '')))
+      const total = this.lottery.ticket_count
+      const want = n => {
+        const st = (this.taken[n] || {}).status || 'available'
+        return this.filter === 'all' || st === this.filter
+      }
+      let numbers = []
+      if (!q) {
+        for (let n = 1; n <= total; n++) if (want(n)) numbers.push(n)
+        return numbers
+      }
+      const set = {}
+      if (/^\d+$/.test(q) && Number(q) >= 1 && Number(q) <= total) set[Number(q)] = true
+      this.lottery.tickets.forEach(t => {
+        if ((t.buyer_name || '').toLowerCase().includes(q) || (q.length >= 4 && (t.buyer_phone || '').includes(q.replace(/^0/, '')))) set[t.number] = true
+      })
+      numbers = Object.keys(set).map(Number).filter(want).sort((a, b) => a - b)
+      return numbers
+    },
+    visibleTickets() {
+      const from = (this.page - 1) * this.pageSize
+      return this.matching.slice(from, from + this.pageSize).map(n => this.taken[n] || {
+        id: 'n' + n, number: n, status: 'available', buyer_name: null, buyer_phone: null, reserved_at: null, paid_at: null, version: 0
       })
     },
     winnerText() {
@@ -127,6 +170,10 @@ export default {
       return list
     }
   },
+  watch: {
+    filter() { this.page = 1 },
+    search() { this.page = 1 }
+  },
   created() {
     this.load()
     this.timer = setInterval(() => { if (!this.dialog && !document.hidden) this.load() }, 30000)
@@ -137,7 +184,10 @@ export default {
     async load() {
       this.lottery = await lottery(this.$route.params.id)
     },
-    count(status) { return this.lottery.tickets.filter(t => t.status === status).length },
+    count(status) {
+      const used = this.lottery.tickets.filter(t => t.status !== 'available')
+      return status === 'available' ? this.lottery.ticket_count - used.length : used.filter(t => t.status === status).length
+    },
     overdue(t) {
       return !this.drawn && t.status === 'reserved' &&
         Date.now() - new Date(t.reserved_at) > this.lottery.hold_hours * 3600000

@@ -7,7 +7,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Lottery extends Model
 {
+    /** Largest number of tickets one lottery can have. */
+    public const MAX_TICKETS = 100000;
+
     protected $guarded = ['id'];
+
+    protected $hidden = ['logo_data'];
+
+    protected $appends = ['has_logo'];
+
+    public function getHasLogoAttribute(): bool
+    {
+        return ! empty($this->attributes['logo_data'] ?? null);
+    }
 
     protected function casts(): array
     {

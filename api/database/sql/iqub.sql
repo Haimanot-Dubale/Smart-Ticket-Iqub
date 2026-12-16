@@ -15,7 +15,7 @@ CREATE TABLE lotteries (
   created_by   bigint NOT NULL REFERENCES users(id),
   name         varchar(100) NOT NULL,
   round_no     integer NOT NULL CHECK (round_no > 0),
-  ticket_count integer NOT NULL CHECK (ticket_count BETWEEN 1 AND 5000),
+  ticket_count integer NOT NULL CHECK (ticket_count BETWEEN 1 AND 100000),
   ticket_price numeric(12,2) NOT NULL CHECK (ticket_price > 0),
   hold_hours   integer NOT NULL DEFAULT 24 CHECK (hold_hours BETWEEN 1 AND 720),
   draw_date    date,

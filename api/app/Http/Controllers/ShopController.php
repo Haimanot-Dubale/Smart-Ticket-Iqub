@@ -7,6 +7,7 @@ use App\Models\Lottery;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\BookingService;
+use App\Support\Logo;
 use App\Support\Phone;
 use Illuminate\Http\Request;
 
@@ -24,23 +25,43 @@ class ShopController extends Controller
 
         $active = Lottery::where('agent_id', $agent->id)->where('status', 'active')
             ->withTicketStats()->with('prizes')->orderBy('id')->get();
-        $drawn = Lottery::where('agent_id', $agent->id)->where('status', 'drawn')
-            ->with(['winners.ticket', 'prizes'])->orderByDesc('drawn_at')->limit(10)->get();
+        $drawn = Lottery::where('agent_id', $agent->id)->where('status', 'drawn')->withTicketStats()
+            ->with(['winners.ticket', 'prizes'])->orderByDesc('drawn_at')->limit(12)->get();
+
+        $maps = $this->maps($active->pluck('id')->all());
+        $totals = ['paid' => 0, 'reserved' => 0, 'available' => 0, 'prize_value' => 0];
+        $activeRows = $active->map(function ($l) use ($maps, &$totals) {
+            $available = $l->ticket_count - $l->paid_count - $l->reserved_count;
+            $totals['paid'] += $l->paid_count;
+            $totals['reserved'] += $l->reserved_count;
+            $totals['available'] += $available;
+            $totals['prize_value'] += (float) $l->prizes->sum('amount');
+
+            return [
+                'name' => $l->name, 'round_no' => $l->round_no, 'code' => $l->public_code,
+                'logo_url' => $this->lotteryLogo($l),
+                'price' => $l->ticket_price, 'draw_date' => $l->draw_date?->toDateString(),
+                'ticket_count' => $l->ticket_count, 'paid' => (int) $l->paid_count, 'reserved' => (int) $l->reserved_count,
+                'available' => $available,
+                'map' => $maps[$l->id] ?? '',
+                'prizes' => $l->prizes->map(fn ($p) => ['rank' => $p->rank, 'description' => $p->description, 'amount' => $p->amount]),
+            ];
+        });
 
         return [
-            'agent' => ['name' => $agent->name, 'code' => $agent->agent_code, 'phone' => $agent->phone, 'message' => $agent->shop_message],
+            'agent' => [
+                'name' => $agent->name, 'code' => $agent->agent_code, 'phone' => $agent->phone, 'message' => $agent->shop_message,
+                'logo_url' => $agent->shop_logo ? '/api/public/shop/'.$agent->agent_code.'/logo?v='.substr(md5($agent->shop_logo), 0, 10) : null,
+            ],
             'accepting' => $this->hasPayment($agent),
             'hold_minutes' => $agent->booking_hold_minutes,
             'max_tickets' => BookingService::MAX_TICKETS,
-            'active' => $active->map(fn ($l) => [
-                'name' => $l->name, 'round_no' => $l->round_no, 'code' => $l->public_code,
-                'price' => $l->ticket_price, 'draw_date' => $l->draw_date?->toDateString(),
-                'ticket_count' => $l->ticket_count, 'paid' => (int) $l->paid_count, 'reserved' => (int) $l->reserved_count,
-                'available' => $l->ticket_count - $l->paid_count - $l->reserved_count,
-                'prizes' => $l->prizes->map(fn ($p) => ['rank' => $p->rank, 'description' => $p->description]),
-            ]),
+            'totals' => $totals + ['active' => $active->count(), 'drawn' => $drawn->count(), 'winners' => $drawn->sum(fn ($l) => $l->winners->count())],
+            'active' => $activeRows,
             'drawn' => $drawn->map(fn ($l) => [
                 'name' => $l->name, 'round_no' => $l->round_no, 'code' => $l->public_code, 'drawn_at' => $l->drawn_at,
+                'logo_url' => $this->lotteryLogo($l),
+                'ticket_count' => $l->ticket_count, 'paid' => (int) $l->paid_count,
                 'winners' => $l->winners->map(fn ($w) => [
                     'rank' => $w->rank, 'number' => $w->ticket->number,
                     'prize' => $l->prizes->firstWhere('rank', $w->rank)?->description,
@@ -50,23 +71,56 @@ class ShopController extends Controller
         ];
     }
 
+    public function shopLogo(string $code)
+    {
+        $agent = User::where('role', 'agent')->whereRaw('upper(agent_code) = ?', [mb_strtoupper($code)])->firstOrFail();
+
+        return Logo::response($agent->shop_logo);
+    }
+
+    public function lotteryLogoImage(string $lcode)
+    {
+        return Logo::response(Lottery::where('public_code', strtoupper($lcode))->value('logo_data'));
+    }
+
+    /** One letter per ticket, for every given lottery (A available, R booked, P paid). */
+    private function maps(array $lotteryIds): array
+    {
+        if ($lotteryIds === []) {
+            return [];
+        }
+        $counts = Lottery::whereIn('id', $lotteryIds)->pluck('ticket_count', 'id');
+        $rows = Ticket::whereIn('lottery_id', $lotteryIds)->where('status', '!=', 'available')->get(['lottery_id', 'number', 'status']);
+        $maps = [];
+        foreach ($counts as $id => $count) {
+            $maps[$id] = str_repeat('A', (int) $count);
+        }
+        foreach ($rows as $t) {
+            if ($t->number >= 1 && $t->number <= strlen($maps[$t->lottery_id])) {
+                $maps[$t->lottery_id][$t->number - 1] = $t->status === 'paid' ? 'P' : 'R';
+            }
+        }
+
+        return $maps;
+    }
+
+    private function lotteryLogo(Lottery $l): ?string
+    {
+        return $l->has_logo ? '/api/public/logo/'.$l->public_code.'?v='.($l->updated_at?->timestamp ?? 0) : null;
+    }
+
     /** The ticket grid: one letter per ticket. A = available (green), R = booked, not paid (yellow), P = paid (red). */
     public function lottery(string $code, string $lcode)
     {
         $agent = $this->shop($code);
         $lottery = $this->lotteryOf($agent, $lcode);
-        $statuses = Ticket::where('lottery_id', $lottery->id)->pluck('status', 'number');
-
-        $map = '';
-        for ($n = 1; $n <= $lottery->ticket_count; $n++) {
-            $map .= match ($statuses[$n] ?? 'available') {
-                'paid' => 'P', 'reserved' => 'R', default => 'A',
-            };
-        }
+        // Only booked and paid tickets are read; everything else is available (fast even with 100,000 tickets).
+        $map = $this->maps([$lottery->id])[$lottery->id] ?? '';
 
         return [
             'lottery' => [
                 'name' => $lottery->name, 'round_no' => $lottery->round_no, 'code' => $lottery->public_code,
+                'logo_url' => $this->lotteryLogo($lottery),
                 'price' => $lottery->ticket_price, 'draw_date' => $lottery->draw_date?->toDateString(),
                 'status' => $lottery->status, 'ticket_count' => $lottery->ticket_count,
                 'prizes' => $lottery->prizes->map(fn ($p) => ['rank' => $p->rank, 'description' => $p->description]),
@@ -84,7 +138,7 @@ class ShopController extends Controller
             'name' => 'required|string|min:2|max:100',
             'phone' => 'required|string',
             'tickets' => 'required|array|min:1|max:'.BookingService::MAX_TICKETS,
-            'tickets.*' => 'required|integer|min:1|max:5000',
+            'tickets.*' => 'required|integer|min:1|max:'.Lottery::MAX_TICKETS,
             'website' => 'nullable|max:0', // hidden field: only bots fill it
         ]);
         $phone = Phone::normalize($data['phone']);

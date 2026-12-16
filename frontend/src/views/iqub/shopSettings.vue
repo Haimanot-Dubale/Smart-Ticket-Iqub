@@ -29,6 +29,9 @@
 
       <el-card shadow="never" style="margin-bottom:16px">
         <div slot="header"><b>Page settings</b></div>
+        <el-form-item label="Your logo (shown at the top of your customer page)">
+          <logo-upload v-model="form.shop_logo" :current="form.has_logo ? '/api/public/shop/' + form.agent_code + '/logo?v=' + stamp : ''" />
+        </el-form-item>
         <el-form-item label="Shop code (part of your link)">
           <el-input v-model="form.agent_code" maxlength="10" style="max-width:200px" />
           <div class="muted">Changing the code breaks links you already shared.</div>
@@ -54,11 +57,12 @@
 <script>
 import { shopSettings, saveShopSettings } from '@/api/iqub'
 import AnnounceSettings from './components/AnnounceSettings'
+import LogoUpload from './components/LogoUpload'
 
 export default {
   name: 'ShopSettings',
-  components: { AnnounceSettings },
-  data() { return { form: null, busy: false }},
+  components: { AnnounceSettings, LogoUpload },
+  data() { return { form: null, busy: false, stamp: Date.now() }},
   computed: {
     text() { return encodeURIComponent('Buy your ticket online: ' + this.form.shop_url) },
     telegram() { return 'https://t.me/share/url?url=' + encodeURIComponent(this.form.shop_url) + '&text=' + encodeURIComponent('Buy your ticket online') },
@@ -78,6 +82,7 @@ export default {
       try {
         const data = await saveShopSettings(this.form)
         this.form = { ...data, telebirr_phone: (data.telebirr_phone || '').replace('+251', '') }
+        this.stamp = Date.now()
         this.$message.success('Saved')
       } finally { this.busy = false }
     }

@@ -120,3 +120,17 @@ The public link is `https://YOUR-APP.onrender.com/#/a/AG4821`. It shows only tha
 Safety rules built in: a draw cannot be completed while customer bookings wait for a decision; one phone can hold at most 3 unpaid bookings;
 payment details appear only after a booking is made; names and phones are masked on public pages; every public call is rate limited.
 SMS templates **booked** (to customer) and **agentnew** (to agent) are OFF by default so nobody can make the system text strangers; switch them on in SMS settings.
+
+## Customer page design
+
+The customer page (`/#/a/CODE`) is a mobile-first storefront: a banner with the agent's logo and name, a big **ቲኬት ቁረጥ** button,
+live numbers (active lotteries, tickets available, past winners), one advertisement card per active lottery (logo, first prize,
+price, draw countdown, live available / booked / paid bar and a mini ticket board), "how it works", previous draws with winners,
+booking lookup and share buttons. The ticket picker has a number search, a lucky pick button and an "available only" filter.
+
+Logos: the agent adds a shop logo in **My customer page** and a logo for each lottery in the lottery form. Pictures are resized in the browser,
+checked on the server (PNG, JPG or WebP only) and stored in the database, so they survive Render deploys.
+
+## Ticket limit
+
+A lottery can have up to **100,000 tickets** (was 5,000). Creating a very large lottery takes a few seconds. The agent ticket page and the customer page show tickets in pages, and untouched available tickets are not loaded from the server. Migration `2026_12_16_000002_raise_ticket_limit` raises the database limit.
